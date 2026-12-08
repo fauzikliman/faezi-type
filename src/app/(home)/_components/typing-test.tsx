@@ -1,0 +1,200 @@
+"use client";
+
+import clsx from "clsx";
+import { type ChangeEvent, type FocusEvent, useRef, useState } from "react";
+
+interface Word {
+  id: string;
+  text: string;
+  timesFailed: number;
+}
+
+export interface OnCompleteParams {
+  time: number;
+  words: { text: string; timesFailed: number; time: number }[];
+}
+
+export function TypingTest({
+  initialWords,
+  onComplete,
+}: {
+  initialWords: string[];
+  onComplete: (parms: OnCompleteParams) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const currentWordRef = useRef<HTMLSpanElement>(null);
+  const nextWordRef = useRef<HTMLSpanElement>(null);
+  const [words, setWords] = useState<Word[]>(
+    initialWords.map<Word>((word: string) => ({
+      id: crypto.randomUUID(),
+      text: word,
+      timesFailed: 0,
+    })),
+  );
+  const [currentWordIndex, setCurrentWordIndex] = useState(0);
+  const [isCurrentWordFailed, setIsCurrentWordFailed] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [inputValue, setInputValue] = useState("");
+  const [wordsContainerMarginTop, setWordsContainerMarginTop] = useState(0);
+  const timeValuesRef = useRef({ start: 0, sum: 0 });
+  const wordTimesRef = useRef(initialWords.map(() => ({ start: 0, sum: 0 })));
+  const currentWordLineNumberRef = useRef(0);
+  const maxCurrentWordLineNumber = 1;
+
+  const onInputContainerBlurHandler = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsInputFocused(false);
+      const now = Date.now();
+
+      if (timeValuesRef.current.start > 0) {
+        timeValuesRef.current.sum += now - timeValuesRef.current.start;
+        timeValuesRef.current.start = 0;
+      }
+
+      if (wordTimesRef.current[currentWordIndex].start > 0) {
+        wordTimesRef.current[currentWordIndex].sum +=
+          now - wordTimesRef.current[currentWordIndex].start;
+        wordTimesRef.current[currentWordIndex].start = 0;
+      }
+    }
+  };
+
+  const onInputContainerFocusHandler = () => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+
+      if (!isInputFocused) {
+        setIsInputFocused(true);
+      }
+    }
+  };
+
+  const onInputChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    let newInputValue = e.currentTarget.value;
+
+    if (newInputValue === "") {
+      if (isCurrentWordFailed) {
+        setIsCurrentWordFailed(false);
+      }
+    } else {
+      const now = Date.now();
+
+      if (timeValuesRef.current.start === 0) {
+        timeValuesRef.current.start = now;
+      }
+
+      if (wordTimesRef.current[currentWordIndex].start === 0) {
+        wordTimesRef.current[currentWordIndex].start = now;
+      }
+
+      if (newInputValue.at(-1) === " ") {
+        // biome-ignore lint/style/useTemplate: compare input text to correct word + space
+        if (newInputValue === words[currentWordIndex].text + " ") {
+          newInputValue = "";
+          wordTimesRef.current[currentWordIndex].sum +=
+            now - wordTimesRef.current[currentWordIndex].start;
+
+          if (currentWordIndex === words.length - 1) {
+            timeValuesRef.current.sum += now - timeValuesRef.current.start;
+
+            onComplete({
+              time: timeValuesRef.current.sum,
+              words: words.map((word, index) => ({
+                text: word.text,
+                timesFailed: word.timesFailed,
+                time: wordTimesRef.current[index].sum,
+              })),
+            });
+          } else {
+            setCurrentWordIndex((i) => i + 1);
+            setIsCurrentWordFailed(false);
+
+            const currentWordTop = currentWordRef.current?.offsetTop || 0;
+            const nextWordTop =
+              nextWordRef.current?.offsetTop || currentWordTop;
+            const wordTopDifference = nextWordTop - currentWordTop;
+
+            if (wordTopDifference > 0) {
+              if (
+                currentWordLineNumberRef.current >= maxCurrentWordLineNumber
+              ) {
+                setWordsContainerMarginTop(
+                  wordsContainerMarginTop - wordTopDifference,
+                );
+              } else {
+                currentWordLineNumberRef.current += 1;
+              }
+            }
+          }
+        } else if (!isCurrentWordFailed) {
+          setIsCurrentWordFailed(true);
+          setWords((prevWords: Word[]) =>
+            prevWords.map((word, index) =>
+              index === currentWordIndex
+                ? { ...word, timesFailed: word.timesFailed + 1 }
+                : word,
+            ),
+          );
+        }
+      }
+    }
+
+    setInputValue(newInputValue);
+  };
+
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: container for input
+    <div
+      className={clsx(
+        { "blur-xs": !isInputFocused },
+        "flex flex-col select-none",
+      )}
+      onBlur={onInputContainerBlurHandler}
+      onFocus={onInputContainerFocusHandler}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: container for input
+      tabIndex={0}
+    >
+      <input
+        type="text"
+        ref={inputRef}
+        value={inputValue}
+        onChange={onInputChangeHandler}
+        className="sr-only"
+      />
+      <div className="h-36 overflow-hidden">
+        <div
+          className="flex flex-wrap gap-3 p-3"
+          style={{ marginTop: `${wordsContainerMarginTop}px` }}
+        >
+          {words.map((word, index) => (
+            <span
+              key={word.id}
+              className={clsx(
+                {
+                  "line-through":
+                    word.timesFailed > 0 && index < currentWordIndex,
+                  "text-gray-500": index < currentWordIndex,
+                  "text-red-500":
+                    isCurrentWordFailed && index === currentWordIndex,
+                  "underline": index === currentWordIndex,
+                },
+                "text-2xl",
+              )}
+              ref={(node) => {
+                if (index === currentWordIndex) {
+                  currentWordRef.current = node;
+                } else if (index === currentWordIndex + 1) {
+                  nextWordRef.current = node;
+                } else if (currentWordIndex === words.length - 1) {
+                  nextWordRef.current = null;
+                }
+              }}
+            >
+              {word.text}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

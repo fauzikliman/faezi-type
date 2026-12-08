@@ -22,10 +22,18 @@
   "tailwind": {
     "stylesheet": "./src/app/globals.css"
   },
+  "javascript": {
+    "formatter": {
+      "quoteProperties": "preserve"
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "complexity": {
+        "useLiteralKeys": "off"
+      },
       "nursery": {
         "useTailwindSortedClasses": {
           "level": "error",
