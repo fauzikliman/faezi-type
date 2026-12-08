@@ -14,7 +14,8 @@ export default function Home() {
 
   const [testCount, setTestCount] = useState(0);
   const [words, setWords] = useState<string[]>([]);
-  const wordGeneratorRef = useRef<Generator<string[], void, unknown>>(null);
+  const wordBatchGeneratorRef =
+    useRef<Generator<string[], void, unknown>>(null);
   const sessionTime = useRef(0);
 
   const onTypingTestComplete = ({ time, words }: OnCompleteParams) => {
@@ -30,8 +31,8 @@ export default function Home() {
 
     let newWords: string[] = [];
 
-    if (wordGeneratorRef.current) {
-      newWords = wordGeneratorRef.current.next().value || [];
+    if (wordBatchGeneratorRef.current) {
+      newWords = wordBatchGeneratorRef.current.next().value || [];
     }
 
     setWords(newWords);
@@ -52,19 +53,19 @@ export default function Home() {
   useEffect(() => {
     switch (wordBatchGeneratorType) {
       case WordBatchGeneratorType.RANDOM:
-        wordGeneratorRef.current = random(wordPool, wordLimit);
+        wordBatchGeneratorRef.current = random(wordPool, wordLimit);
         break;
       case WordBatchGeneratorType.REPEAT:
-        wordGeneratorRef.current = repeat(wordPool, wordLimit);
+        wordBatchGeneratorRef.current = repeat(wordPool, wordLimit);
         break;
       case WordBatchGeneratorType.SHUFFLE:
-        wordGeneratorRef.current = shuffle(wordPool, wordLimit);
+        wordBatchGeneratorRef.current = shuffle(wordPool, wordLimit);
         break;
       default:
-        wordGeneratorRef.current = simple(wordPool, wordLimit);
+        wordBatchGeneratorRef.current = simple(wordPool, wordLimit);
     }
 
-    const updatedWords = wordGeneratorRef.current.next().value || [];
+    const updatedWords = wordBatchGeneratorRef.current.next().value || [];
     setWords(updatedWords);
     setTestCount((tc) => tc + 1);
   }, [wordPool, wordLimit, wordBatchGeneratorType]);
