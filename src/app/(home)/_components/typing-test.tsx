@@ -36,8 +36,13 @@ export function TypingTest({
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [wordsContainerMarginTop, setWordsContainerMarginTop] = useState(0);
-  const timeValuesRef = useRef({ start: 0, sum: 0 });
-  const wordTimesRef = useRef(initialWords.map(() => ({ start: 0, sum: 0 })));
+  const testTimeRef = useRef({ typingSumStart: 0, typingSum: 0 });
+  const wordTimesRef = useRef(
+    initialWords.map(() => ({
+      typingSumStart: 0,
+      typingSum: 0,
+    })),
+  );
   const currentWordLineNumberRef = useRef(0);
   const maxCurrentWordLineNumber = 1;
 
@@ -46,15 +51,16 @@ export function TypingTest({
       setIsInputFocused(false);
       const now = Date.now();
 
-      if (timeValuesRef.current.start > 0) {
-        timeValuesRef.current.sum += now - timeValuesRef.current.start;
-        timeValuesRef.current.start = 0;
+      if (testTimeRef.current.typingSumStart > 0) {
+        testTimeRef.current.typingSum +=
+          now - testTimeRef.current.typingSumStart;
+        testTimeRef.current.typingSumStart = 0;
       }
 
-      if (wordTimesRef.current[currentWordIndex].start > 0) {
-        wordTimesRef.current[currentWordIndex].sum +=
-          now - wordTimesRef.current[currentWordIndex].start;
-        wordTimesRef.current[currentWordIndex].start = 0;
+      if (wordTimesRef.current[currentWordIndex].typingSumStart > 0) {
+        wordTimesRef.current[currentWordIndex].typingSum +=
+          now - wordTimesRef.current[currentWordIndex].typingSumStart;
+        wordTimesRef.current[currentWordIndex].typingSumStart = 0;
       }
     }
   };
@@ -79,30 +85,31 @@ export function TypingTest({
     } else {
       const now = Date.now();
 
-      if (timeValuesRef.current.start === 0) {
-        timeValuesRef.current.start = now;
+      if (testTimeRef.current.typingSumStart === 0) {
+        testTimeRef.current.typingSumStart = now;
       }
 
-      if (wordTimesRef.current[currentWordIndex].start === 0) {
-        wordTimesRef.current[currentWordIndex].start = now;
+      if (wordTimesRef.current[currentWordIndex].typingSumStart === 0) {
+        wordTimesRef.current[currentWordIndex].typingSumStart = now;
       }
 
       if (newInputValue.at(-1) === " ") {
         // biome-ignore lint/style/useTemplate: compare input text to correct word + space
         if (newInputValue === words[currentWordIndex].text + " ") {
           newInputValue = "";
-          wordTimesRef.current[currentWordIndex].sum +=
-            now - wordTimesRef.current[currentWordIndex].start;
+          wordTimesRef.current[currentWordIndex].typingSum +=
+            now - wordTimesRef.current[currentWordIndex].typingSumStart;
 
           if (currentWordIndex === words.length - 1) {
-            timeValuesRef.current.sum += now - timeValuesRef.current.start;
+            testTimeRef.current.typingSum +=
+              now - testTimeRef.current.typingSumStart;
 
             onComplete({
-              time: timeValuesRef.current.sum,
+              time: testTimeRef.current.typingSum,
               words: words.map((word, index) => ({
                 text: word.text,
                 timesFailed: word.timesFailed,
-                time: wordTimesRef.current[index].sum,
+                time: wordTimesRef.current[index].typingSum,
               })),
             });
           } else {
