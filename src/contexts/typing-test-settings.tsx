@@ -21,6 +21,8 @@ export enum WordBatchGeneratorType {
   REPEAT,
   SHUFFLE,
   RANDOM,
+  ADAPTIVE_SHUFFLE,
+  ADAPTIVE_RANDOM,
 }
 
 interface TypingTestSettings {

@@ -1,4 +1,8 @@
-export type WordBatchGenerator = Generator<string[], void, unknown>;
+export type WordBatchGenerator = Generator<
+  string[],
+  void,
+  string[] | undefined
+>;
 
 export function* simple(
   wordPool: readonly string[],
@@ -27,24 +31,30 @@ export function* repeat(
   }
 }
 
+function shuffleInPlace(words: string[]): void {
+  for (let i = words.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [words[i], words[j]] = [words[j], words[i]];
+  }
+}
+
 export function* shuffle(
   wordPool: readonly string[],
   batchSize: number,
 ): WordBatchGenerator {
-  const shuffleInPlace = (words: string[]) => {
-    for (let i = words.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [words[i], words[j]] = [words[j], words[i]];
-    }
-  };
-
   const shuffledWordPool = [...wordPool];
   shuffleInPlace(shuffledWordPool);
 
   let shuffledWordPoolIndex = 0;
+  let includedWordPool: string[] = [];
 
   while (true) {
     const words: string[] = [];
+    shuffleInPlace(includedWordPool);
+
+    for (let i = 0; i < includedWordPool.length && i < batchSize; i++) {
+      words.push(includedWordPool[i]);
+    }
 
     while (words.length < batchSize) {
       words.push(shuffledWordPool[shuffledWordPoolIndex]);
@@ -56,7 +66,8 @@ export function* shuffle(
       }
     }
 
-    yield words;
+    shuffleInPlace(words);
+    includedWordPool = [...((yield words) ?? [])];
   }
 }
 
@@ -64,13 +75,21 @@ export function* random(
   wordPool: string[],
   batchSize: number,
 ): WordBatchGenerator {
+  let includedWordPool: string[] = [];
+
   while (true) {
     const words: string[] = [];
+    shuffleInPlace(includedWordPool);
+
+    for (let i = 0; i < includedWordPool.length && i < batchSize; i++) {
+      words.push(includedWordPool[i]);
+    }
 
     while (words.length < batchSize) {
       words.push(wordPool[Math.floor(Math.random() * wordPool.length)]);
     }
 
-    yield words;
+    shuffleInPlace(words);
+    includedWordPool = [...((yield words) ?? [])];
   }
 }

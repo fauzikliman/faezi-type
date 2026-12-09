@@ -22,8 +22,16 @@ const WORD_BATCH_GENERATOR_OPTIONS: {
   display: string;
   value: WordBatchGeneratorType;
 }[] = [
-  { display: "Repeat", value: WordBatchGeneratorType.REPEAT },
+  {
+    display: "Adaptive Random",
+    value: WordBatchGeneratorType.ADAPTIVE_RANDOM,
+  },
+  {
+    display: "Adaptive Shuffle",
+    value: WordBatchGeneratorType.ADAPTIVE_SHUFFLE,
+  },
   { display: "Random", value: WordBatchGeneratorType.RANDOM },
+  { display: "Repeat", value: WordBatchGeneratorType.REPEAT },
   { display: "Shuffle", value: WordBatchGeneratorType.SHUFFLE },
   { display: "Simple", value: WordBatchGeneratorType.SIMPLE },
 ];
