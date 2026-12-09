@@ -11,7 +11,12 @@ interface Word {
 
 export interface OnCompleteParams {
   time: number;
-  words: { text: string; timesFailed: number; time: number }[];
+  words: {
+    text: string;
+    timesFailed: number;
+    time: number;
+    relativeEndTime: number;
+  }[];
 }
 
 export function TypingTest({
@@ -36,11 +41,18 @@ export function TypingTest({
   const [isInputFocused, setIsInputFocused] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [wordsContainerMarginTop, setWordsContainerMarginTop] = useState(0);
-  const testTimeRef = useRef({ typingSumStart: 0, typingSum: 0 });
+  const testTimeRef = useRef({
+    start: 0,
+    afkSumStart: 0,
+    afkSum: 0,
+    typingSumStart: 0,
+    typingSum: 0,
+  });
   const wordTimesRef = useRef(
     initialWords.map(() => ({
       typingSumStart: 0,
       typingSum: 0,
+      relativeEndTime: 0,
     })),
   );
   const currentWordLineNumberRef = useRef(0);
@@ -50,6 +62,13 @@ export function TypingTest({
     if (!event.currentTarget.contains(event.relatedTarget)) {
       setIsInputFocused(false);
       const now = Date.now();
+
+      if (
+        testTimeRef.current.start !== 0 &&
+        testTimeRef.current.afkSumStart === 0
+      ) {
+        testTimeRef.current.afkSumStart = now;
+      }
 
       if (testTimeRef.current.typingSumStart > 0) {
         testTimeRef.current.typingSum +=
@@ -85,6 +104,15 @@ export function TypingTest({
     } else {
       const now = Date.now();
 
+      if (testTimeRef.current.start === 0) {
+        testTimeRef.current.start = now;
+      }
+
+      if (testTimeRef.current.afkSumStart !== 0) {
+        testTimeRef.current.afkSum = now - testTimeRef.current.afkSumStart;
+        testTimeRef.current.afkSumStart = 0;
+      }
+
       if (testTimeRef.current.typingSumStart === 0) {
         testTimeRef.current.typingSumStart = now;
       }
@@ -99,6 +127,8 @@ export function TypingTest({
           newInputValue = "";
           wordTimesRef.current[currentWordIndex].typingSum +=
             now - wordTimesRef.current[currentWordIndex].typingSumStart;
+          wordTimesRef.current[currentWordIndex].relativeEndTime =
+            now - (testTimeRef.current.start + testTimeRef.current.afkSum);
 
           if (currentWordIndex === words.length - 1) {
             testTimeRef.current.typingSum +=
@@ -110,6 +140,7 @@ export function TypingTest({
                 text: word.text,
                 timesFailed: word.timesFailed,
                 time: wordTimesRef.current[index].typingSum,
+                relativeEndTime: wordTimesRef.current[index].relativeEndTime,
               })),
             });
           } else {
