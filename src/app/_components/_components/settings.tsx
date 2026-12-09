@@ -202,12 +202,8 @@ export function Settings({
               className="absolute inset-0 w-full resize-none p-2"
             />
           </div>
-          <div className="relative w-60">
-            <WordList
-              className="absolute inset-0 overflow-auto"
-              words={normalizedWordPoolInputValue}
-              shouldSort={false}
-            />
+          <div className="w-60">
+            <WordList words={normalizedWordPoolInputValue} shouldSort={false} />
           </div>
         </div>
       </div>
