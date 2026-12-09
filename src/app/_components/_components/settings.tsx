@@ -144,46 +144,45 @@ export function Settings({
       width="container"
       height="h-full"
     >
-      <div className="flex flex-1">
-        <div className="">
-          <div className="">
-            <div className="">
-              <div className="flex justify-between">
-                <span>Word Pool:</span>
-                <select
-                  value={wordPoolTypeInputValue}
-                  onChange={onWordPoolTypeChangeHandler}
-                  className="text-right focus:outline-none"
-                >
-                  {WORD_POOL_OPTIONS.map((option) => (
-                    <option key={option.display} value={option.value}>
-                      {option.display}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex justify-between">
-                <span>Word Batch Generator:</span>
-                <select
-                  value={wordBatchGeneratorTypeInputValue}
-                  onChange={(e) =>
-                    setWordBatchGeneratorTypeInputValue(
-                      Number(e.currentTarget.value) as WordBatchGeneratorType,
-                    )
-                  }
-                  className="text-right focus:outline-none"
-                >
-                  {WORD_BATCH_GENERATOR_OPTIONS.map((option) => (
-                    <option key={option.display} value={option.value}>
-                      {option.display}
-                    </option>
-                  ))}
-                </select>
-              </div>
+      <div className="flex flex-1 gap-4">
+        <div className="w-55">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <p className="px-1 text-xs">Word Pool:</p>
+              <select
+                className="border p-1"
+                value={wordPoolTypeInputValue}
+                onChange={onWordPoolTypeChangeHandler}
+              >
+                {WORD_POOL_OPTIONS.map((option) => (
+                  <option key={option.display} value={option.value}>
+                    {option.display}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="flex justify-between gap-2">
-              <span>Number of words:</span>
+            <div className="flex flex-col gap-2">
+              <p className="px-1 text-xs">Word Generator:</p>
+              <select
+                className="border p-1"
+                value={wordBatchGeneratorTypeInputValue}
+                onChange={(e) =>
+                  setWordBatchGeneratorTypeInputValue(
+                    Number(e.currentTarget.value) as WordBatchGeneratorType,
+                  )
+                }
+              >
+                {WORD_BATCH_GENERATOR_OPTIONS.map((option) => (
+                  <option key={option.display} value={option.value}>
+                    {option.display}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className="px-1 text-xs">Word Limit:</p>
               <input
+                className="p-1"
                 type="number"
                 value={wordLimitInputValue}
                 onChange={(e) =>
@@ -193,18 +192,16 @@ export function Settings({
             </div>
           </div>
         </div>
-        <div className="flex flex-1 gap-4">
-          <div className="relative flex-1">
-            <textarea
-              value={wordPoolInputValue}
-              onChange={(e) => setWordPoolInputValue(e.currentTarget.value)}
-              disabled={wordPoolTypeInputValue !== WordPoolType.CUSTOM}
-              className="absolute inset-0 w-full resize-none p-2"
-            />
-          </div>
-          <div className="w-60">
-            <WordList words={normalizedWordPoolInputValue} shouldSort={false} />
-          </div>
+        <div className="relative flex-1">
+          <textarea
+            className="absolute inset-0 w-full resize-none border p-4"
+            value={wordPoolInputValue}
+            onChange={(e) => setWordPoolInputValue(e.currentTarget.value)}
+            disabled={wordPoolTypeInputValue !== WordPoolType.CUSTOM}
+          />
+        </div>
+        <div className="w-55">
+          <WordList words={normalizedWordPoolInputValue} shouldSort={false} />
         </div>
       </div>
     </Modal>
