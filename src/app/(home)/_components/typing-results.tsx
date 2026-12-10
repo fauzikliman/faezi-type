@@ -69,6 +69,16 @@ export default function TypingTestResults({
   console.log(data);
   return (
     <div className="flex w-full flex-col gap-4">
+      <div className="flex justify-around text-4xl">
+        <div>
+          <span>{formatNumberToHundredths(wpm)}</span>
+          <span>wpm</span>
+        </div>
+        <div>
+          <span>{formatNumberToHundredths(acc)}</span>
+          <span>%</span>
+        </div>
+      </div>
       <div className={"h-80"}>
         <RechartsThemeProvider value={autoTheme}>
           <ComposedChart
@@ -79,44 +89,36 @@ export default function TypingTestResults({
             data={data}
           >
             <CartesianGrid />
-            <YAxis yAxisId="left" width="auto" niceTicks="auto" />
+            <YAxis yAxisId="left" width="auto" niceTicks="auto" unit="wpm" />
             <YAxis
               yAxisId="right"
               width="auto"
               niceTicks="snap125"
               orientation="right"
+              allowDecimals={false}
             />
-            <XAxis dataKey="relativeEndTime" />
-            <Line yAxisId="left" type="monotone" dataKey="individualWpm" />
-            <Line yAxisId="left" type="monotone" dataKey="runningWpm" />
+            <XAxis dataKey="relativeEndTime" name="Elapsed Time" unit="s" />
+            <Line yAxisId="left" type="monotone" dataKey="individualWpm" name="Word WPM" />
+            <Line yAxisId="left" type="monotone" dataKey="runningWpm" name="Test WPM" />
             <Scatter
               yAxisId="right"
               type="monotone"
               dataKey="timesFailed"
               fill="#ED4337"
+              name="Times Failed"
             />
             <Tooltip />
-            <Legend position="top" offset={20} />
+            <Legend position="bottom" />
           </ComposedChart>
         </RechartsThemeProvider>
       </div>
-      <div className="flex justify-between">
-        <div className="flex flex-col gap-2">
-          <div>
-            <span>{formatNumberToHundredths(wpm)}</span>
-            <span>wpm</span>
-          </div>
-          <div>
-            <span>{formatNumberToHundredths(acc)}</span>
-            <span>%</span>
-          </div>
-        </div>
+      <div className="flex justify-end">
         <div>
           <div>
             <span>Session: {formatNumberToHundredths(sessionTime)}</span>
             <span>s</span>
           </div>
-          <div>
+          <div className="text-right">
             <button type="button" onClick={onClickNextTest}>
               Next Test {">"}
             </button>
