@@ -5,6 +5,7 @@ import {
   useTypingTestSettings,
   WordBatchGeneratorType,
 } from "@/contexts/typing-test-settings";
+import TypingTestResults from "./_components/typing-results";
 import { type OnCompleteParams, TypingTest } from "./_components/typing-test";
 import { random, repeat, shuffle, simple } from "./_lib/word-batch-generators";
 
@@ -16,34 +17,36 @@ export default function Home() {
   const { wordPool, wordLimit, wordBatchGeneratorType } =
     useTypingTestSettings();
 
+  const [isTypingResultsVisible, setIsTypingResultsVisible] = useState(false);
   const [testCountPrefix, setTestCountPrefix] = useState("");
   const [testCount, setTestCount] = useState(0);
   const [words, setWords] = useState<string[]>([]);
   const wordBatchGeneratorRef =
     useRef<Generator<string[], void, unknown>>(null);
   const wordRepeatCountsRef = useRef<Map<string, number>>(new Map());
+
   const sessionTime = useRef(0);
+  const [testResults, setTestResults] = useState<{
+    testTime: number;
+    words: {
+      text: string;
+      timesFailed: number;
+      time: number;
+      relativeEndTime: number;
+    }[];
+  }>({ testTime: 0, words: [] });
+
+  const onTypingResultsClickNextTest = () => {
+    setIsTypingResultsVisible(false);
+  };
 
   const onTypingTestComplete = ({ time, words }: OnCompleteParams) => {
-    const totalCharacters = words.map((word) => word.text).join(" ").length + 1;
-    const wpm = (totalCharacters / 5 / (time / 1000)) * 60;
-    const wpms = words.map(
-      (word) => ((word.text.length + 1) / 5 / (word.time / 1000)) * 60,
-    );
-    const acc =
-      words.filter((word) => word.timesFailed === 0).length / words.length;
-
+    setTestResults({
+      testTime: time,
+      words: words,
+    });
+    setIsTypingResultsVisible(true);
     sessionTime.current += time / 1000;
-    console.log(`${testCountPrefix}:${testCount}`, sessionTime.current);
-    console.log(
-      time / 1000,
-      words.reduce((sum: number, word) => sum + word.time, 0),
-      wpm,
-      wpms.reduce((sum, wpm) => sum + wpm) / wpms.length,
-      acc,
-    );
-    console.log(wpms);
-    console.log(words);
 
     let newWords: string[] = [];
     let missedWords: string[] = [];
@@ -118,11 +121,20 @@ export default function Home() {
 
   return (
     <div className="flex flex-1 items-center justify-center">
-      <TypingTest
-        key={`${testCountPrefix}:${testCount}`}
-        initialWords={words}
-        onComplete={onTypingTestComplete}
-      />
+      {isTypingResultsVisible ? (
+        <TypingTestResults
+          testTime={testResults.testTime}
+          sessionTime={sessionTime.current}
+          words={testResults.words}
+          onClickNextTest={onTypingResultsClickNextTest}
+        />
+      ) : (
+        <TypingTest
+          key={`${testCountPrefix}:${testCount}`}
+          initialWords={words}
+          onComplete={onTypingTestComplete}
+        />
+      )}
     </div>
   );
 }
