@@ -45,7 +45,7 @@ export default function Navbar() {
           className="focus:outline-none"
           onClick={settingsModal.toggleModal}
         >
-          <GearIcon className="h-6 w-6" />
+          <GearIcon className="h-6 w-6 cursor-pointer" />
         </button>
       </div>
       <Settings

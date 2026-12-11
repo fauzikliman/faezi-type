@@ -98,8 +98,18 @@ export default function TypingTestResults({
               allowDecimals={false}
             />
             <XAxis dataKey="relativeEndTime" name="Elapsed Time" unit="s" />
-            <Line yAxisId="left" type="monotone" dataKey="individualWpm" name="Word WPM" />
-            <Line yAxisId="left" type="monotone" dataKey="runningWpm" name="Test WPM" />
+            <Line
+              yAxisId="left"
+              type="monotone"
+              dataKey="individualWpm"
+              name="Word WPM"
+            />
+            <Line
+              yAxisId="left"
+              type="monotone"
+              dataKey="runningWpm"
+              name="Test WPM"
+            />
             <Scatter
               yAxisId="right"
               type="monotone"
@@ -119,7 +129,11 @@ export default function TypingTestResults({
             <span>s</span>
           </div>
           <div className="text-right">
-            <button type="button" onClick={onClickNextTest}>
+            <button
+              className="cursor-pointer"
+              type="button"
+              onClick={onClickNextTest}
+            >
               Next Test {">"}
             </button>
           </div>
