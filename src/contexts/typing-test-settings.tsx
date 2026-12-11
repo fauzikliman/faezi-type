@@ -43,7 +43,7 @@ const TypingTestSettingsContext = createContext<TypingTestSettings | null>(
 export function TypingTestSettingsProvider({
   children,
 }: {
-  children: ReactNode[];
+  children: ReactNode;
 }) {
   const [wordPoolType, setWordPoolType] = useState<WordPoolType>(
     WordPoolType.ENGLISH_5K,
