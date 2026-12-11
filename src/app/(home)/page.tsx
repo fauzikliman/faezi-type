@@ -36,6 +36,30 @@ export default function Home() {
     }[];
   }>({ testTime: 0, words: [] });
 
+  useEffect(() => {
+    switch (wordBatchGeneratorType) {
+      case WordBatchGeneratorType.RANDOM:
+      case WordBatchGeneratorType.ADAPTIVE_RANDOM:
+        wordBatchGeneratorRef.current = random(wordPool, wordLimit);
+        break;
+      case WordBatchGeneratorType.REPEAT:
+        wordBatchGeneratorRef.current = repeat(wordPool, wordLimit);
+        break;
+      case WordBatchGeneratorType.SHUFFLE:
+      case WordBatchGeneratorType.ADAPTIVE_SHUFFLE:
+        wordBatchGeneratorRef.current = shuffle(wordPool, wordLimit);
+        break;
+      default:
+        wordBatchGeneratorRef.current = simple(wordPool, wordLimit);
+    }
+
+    wordRepeatCountsRef.current = new Map();
+    const updatedWords = wordBatchGeneratorRef.current.next().value || [];
+    setWords(updatedWords);
+    setTestCountPrefix(crypto.randomUUID());
+    setTestCount(1);
+  }, [wordPool, wordLimit, wordBatchGeneratorType]);
+
   const onTypingResultsClickNextTest = () => {
     setIsTypingResultsVisible(false);
   };
@@ -94,30 +118,6 @@ export default function Home() {
     setWords(newWords);
     setTestCount((v) => v + 1);
   };
-
-  useEffect(() => {
-    switch (wordBatchGeneratorType) {
-      case WordBatchGeneratorType.RANDOM:
-      case WordBatchGeneratorType.ADAPTIVE_RANDOM:
-        wordBatchGeneratorRef.current = random(wordPool, wordLimit);
-        break;
-      case WordBatchGeneratorType.REPEAT:
-        wordBatchGeneratorRef.current = repeat(wordPool, wordLimit);
-        break;
-      case WordBatchGeneratorType.SHUFFLE:
-      case WordBatchGeneratorType.ADAPTIVE_SHUFFLE:
-        wordBatchGeneratorRef.current = shuffle(wordPool, wordLimit);
-        break;
-      default:
-        wordBatchGeneratorRef.current = simple(wordPool, wordLimit);
-    }
-
-    wordRepeatCountsRef.current = new Map();
-    const updatedWords = wordBatchGeneratorRef.current.next().value || [];
-    setWords(updatedWords);
-    setTestCountPrefix(crypto.randomUUID());
-    setTestCount(1);
-  }, [wordPool, wordLimit, wordBatchGeneratorType]);
 
   return (
     <div className="flex flex-1 items-center justify-center">
