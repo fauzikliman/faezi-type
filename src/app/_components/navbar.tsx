@@ -1,5 +1,6 @@
 "use client";
 
+import clsx from "clsx";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useAppState } from "@/contexts/app-state";
@@ -8,12 +9,13 @@ import GearIcon from "@/icons/gear-icon";
 import { Settings } from "./_components/settings";
 
 export default function Navbar() {
-  const { setIsTypingTestVisible } = useAppState();
+  const { isTyping, setIsTyping, setIsTypingTestVisible } = useAppState();
   const settingsModal = useModal(false);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !settingsModal.isOpen) {
+        setIsTyping(false);
         settingsModal.openModal();
       }
     };
@@ -23,10 +25,15 @@ export default function Navbar() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [settingsModal]);
+  }, [setIsTyping, settingsModal]);
 
   return (
-    <nav className="container mx-auto flex h-16 items-center justify-between px-4">
+    <nav
+      className={clsx(
+        { "opacity-0": isTyping },
+        "container mx-auto flex h-16 items-center justify-between px-4 transition-opacity duration-300",
+      )}
+    >
       <Link
         className="text-xl font-bold"
         href="/"

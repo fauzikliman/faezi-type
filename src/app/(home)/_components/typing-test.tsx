@@ -27,10 +27,14 @@ export interface OnCompleteParams {
 
 export function TypingTest({
   initialWords,
+  onBlur,
   onComplete,
+  onType,
 }: {
   initialWords: string[];
+  onBlur: () => void;
   onComplete: (parms: OnCompleteParams) => void;
+  onType: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const currentWordRef = useRef<HTMLSpanElement>(null);
@@ -72,6 +76,7 @@ export function TypingTest({
 
   const onInputContainerBlurHandler = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
+      onBlur();
       setIsInputFocused(false);
       const now = Date.now();
 
@@ -107,6 +112,7 @@ export function TypingTest({
   };
 
   const onInputChangeHandler = (e: ChangeEvent<HTMLInputElement>) => {
+    onType();
     let newInputValue = e.currentTarget.value;
 
     if (newInputValue === "") {

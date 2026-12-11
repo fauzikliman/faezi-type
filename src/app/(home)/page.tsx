@@ -15,7 +15,8 @@ const WORD_REPEAT_COUNT_START = 3;
 const WORD_REPEAT_COUNT_INCREMENT = 1;
 
 export default function Home() {
-  const { isTypingTestVisible, setIsTypingTestVisible } = useAppState();
+  const { setIsTyping, isTypingTestVisible, setIsTypingTestVisible } =
+    useAppState();
   const { wordPool, wordLimit, wordBatchGeneratorType } =
     useTypingTestSettings();
 
@@ -36,6 +37,18 @@ export default function Home() {
       relativeEndTime: number;
     }[];
   }>({ testTime: 0, words: [] });
+
+  useEffect(() => {
+    const handleMouseMove = () => {
+      setIsTyping(false);
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, [setIsTyping]);
 
   useEffect(() => {
     switch (wordBatchGeneratorType) {
@@ -61,15 +74,12 @@ export default function Home() {
     setTestCount(1);
   }, [wordPool, wordLimit, wordBatchGeneratorType]);
 
-  const onTypingResultsClickNextTest = () => {
-    setIsTypingTestVisible(true);
-  };
-
   const onTypingTestComplete = ({ time, words }: OnCompleteParams) => {
     setTestResults({
       testTime: time,
       words: words,
     });
+    setIsTyping(false);
     setIsTypingTestVisible(false);
     sessionTime.current += time / 1000;
 
@@ -126,14 +136,16 @@ export default function Home() {
         <TypingTest
           key={`${testCountPrefix}:${testCount}`}
           initialWords={words}
+          onBlur={() => setIsTyping(false)}
           onComplete={onTypingTestComplete}
+          onType={() => setIsTyping(true)}
         />
       ) : (
         <TypingTestResults
           testTime={testResults.testTime}
           sessionTime={sessionTime.current}
           words={testResults.words}
-          onClickNextTest={onTypingResultsClickNextTest}
+          onClickNextTest={() => setIsTypingTestVisible(true)}
         />
       )}
     </div>
