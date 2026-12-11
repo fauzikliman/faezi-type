@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useAppState } from "@/contexts/app-state";
 import {
   useTypingTestSettings,
   WordBatchGeneratorType,
@@ -14,10 +15,10 @@ const WORD_REPEAT_COUNT_START = 3;
 const WORD_REPEAT_COUNT_INCREMENT = 1;
 
 export default function Home() {
+  const { isTypingTestVisible, setIsTypingTestVisible } = useAppState();
   const { wordPool, wordLimit, wordBatchGeneratorType } =
     useTypingTestSettings();
 
-  const [isTypingResultsVisible, setIsTypingResultsVisible] = useState(false);
   const [testCountPrefix, setTestCountPrefix] = useState("");
   const [testCount, setTestCount] = useState(0);
   const [words, setWords] = useState<string[]>([]);
@@ -61,7 +62,7 @@ export default function Home() {
   }, [wordPool, wordLimit, wordBatchGeneratorType]);
 
   const onTypingResultsClickNextTest = () => {
-    setIsTypingResultsVisible(false);
+    setIsTypingTestVisible(true);
   };
 
   const onTypingTestComplete = ({ time, words }: OnCompleteParams) => {
@@ -69,7 +70,7 @@ export default function Home() {
       testTime: time,
       words: words,
     });
-    setIsTypingResultsVisible(true);
+    setIsTypingTestVisible(false);
     sessionTime.current += time / 1000;
 
     let newWords: string[] = [];
@@ -121,18 +122,18 @@ export default function Home() {
 
   return (
     <div className="flex flex-1 items-center justify-center">
-      {isTypingResultsVisible ? (
+      {isTypingTestVisible ? (
+        <TypingTest
+          key={`${testCountPrefix}:${testCount}`}
+          initialWords={words}
+          onComplete={onTypingTestComplete}
+        />
+      ) : (
         <TypingTestResults
           testTime={testResults.testTime}
           sessionTime={sessionTime.current}
           words={testResults.words}
           onClickNextTest={onTypingResultsClickNextTest}
-        />
-      ) : (
-        <TypingTest
-          key={`${testCountPrefix}:${testCount}`}
-          initialWords={words}
-          onComplete={onTypingTestComplete}
         />
       )}
     </div>
