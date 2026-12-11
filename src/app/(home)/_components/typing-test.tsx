@@ -1,7 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { type ChangeEvent, type FocusEvent, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type FocusEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 interface Word {
   id: string;
@@ -57,6 +63,12 @@ export function TypingTest({
   );
   const currentWordLineNumberRef = useRef(0);
   const maxCurrentWordLineNumber = 1;
+
+  useEffect(() => {
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, []);
 
   const onInputContainerBlurHandler = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
