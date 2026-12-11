@@ -87,6 +87,7 @@ export default function TypingTestResults({
               height: "100%",
             }}
             data={data}
+            tabIndex={-1}
           >
             <CartesianGrid />
             <YAxis yAxisId="left" width="auto" niceTicks="auto" unit="wpm" />
@@ -130,7 +131,7 @@ export default function TypingTestResults({
           </div>
           <div className="text-right">
             <button
-              className="cursor-pointer"
+              className="cursor-pointer rounded p-2"
               type="button"
               onClick={onClickNextTest}
             >

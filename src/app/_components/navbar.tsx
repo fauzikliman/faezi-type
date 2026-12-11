@@ -42,10 +42,10 @@ export default function Navbar() {
         ))}
         <button
           type="button"
-          className="focus:outline-none"
+          className="cursor-pointer rounded p-2"
           onClick={settingsModal.toggleModal}
         >
-          <GearIcon className="h-6 w-6 cursor-pointer" />
+          <GearIcon className="h-6 w-6" />
         </button>
       </div>
       <Settings
