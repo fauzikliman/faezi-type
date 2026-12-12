@@ -206,7 +206,7 @@ export function TypingTest({
     <div
       className={clsx(
         { "blur-xs": !isInputFocused },
-        "flex flex-col select-none",
+        "flex flex-col transition-[filter] select-none",
       )}
       onBlur={onInputContainerBlurHandler}
       onFocus={onInputContainerFocusHandler}
