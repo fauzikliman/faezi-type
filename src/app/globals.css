@@ -11,6 +11,20 @@
   --font-mono: var(--font-roboto-mono, monospace);
 }
 
+@theme {
+  --animate-opaque-underline: opaque-underline 1s ease-in-out infinite;
+
+  @keyframes opaque-underline {
+    0%,
+    100% {
+      text-decoration-color: currentColor;
+    }
+    50% {
+      text-decoration-color: color-mix(in srgb, currentColor 0%, transparent);
+    }
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;

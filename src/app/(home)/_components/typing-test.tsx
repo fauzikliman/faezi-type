@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useAppState } from "@/contexts/app-state";
 
 interface Word {
   id: string;
@@ -36,6 +37,8 @@ export function TypingTest({
   onComplete: (parms: OnCompleteParams) => void;
   onType: () => void;
 }) {
+  const { isTyping } = useAppState();
+
   const inputRef = useRef<HTMLInputElement>(null);
   const currentWordRef = useRef<HTMLSpanElement>(null);
   const nextWordRef = useRef<HTMLSpanElement>(null);
@@ -233,6 +236,7 @@ export function TypingTest({
                   "text-red-500":
                     isCurrentWordFailed && index === currentWordIndex,
                   "underline": index === currentWordIndex,
+                  "animate-opaque-underline": !isTyping && isInputFocused,
                 },
                 "text-2xl",
               )}
