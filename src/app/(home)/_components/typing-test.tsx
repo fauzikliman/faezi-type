@@ -236,7 +236,8 @@ export function TypingTest({
                   "text-red-500":
                     isCurrentWordFailed && index === currentWordIndex,
                   "underline": index === currentWordIndex,
-                  "animate-opaque-underline": !isTyping && isInputFocused,
+                  "animate-opaque-underline":
+                    !isTyping && isInputFocused && index === currentWordIndex,
                 },
                 "text-2xl",
               )}
