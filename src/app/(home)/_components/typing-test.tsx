@@ -130,7 +130,7 @@ export function TypingTest({
       }
 
       if (testTimeRef.current.afkSumStart !== 0) {
-        testTimeRef.current.afkSum = now - testTimeRef.current.afkSumStart;
+        testTimeRef.current.afkSum += now - testTimeRef.current.afkSumStart;
         testTimeRef.current.afkSumStart = 0;
       }
 
