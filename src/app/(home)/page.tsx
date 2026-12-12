@@ -81,7 +81,7 @@ export default function Home() {
     });
     setIsTyping(false);
     setIsTypingTestVisible(false);
-    sessionTime.current += time / 1000;
+    sessionTime.current += time;
 
     let newWords: string[] = [];
     let missedWords: string[] = [];

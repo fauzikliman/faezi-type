@@ -15,8 +15,49 @@ const round = (number: number) => {
   return Math.round((number + Number.EPSILON) * 100) / 100;
 };
 
-const formatNumberToHundredths = (number: number): string => {
-  return (Math.round((number + Number.EPSILON) * 100) / 100).toFixed(2);
+const calculateXAxisTicks = (endValue: number): number[] => {
+  const baseTickIntervals = [1, 2, 3, 5];
+  const baseTickIntervalMultiplier = 10;
+  const maxTickCount = 30;
+
+  let smallestTickCountDifference = maxTickCount;
+  let tickMultiplier = 1;
+  let calculatedTickInterval = 0;
+
+  while (calculatedTickInterval === 0) {
+    for (const baseTickInterval of baseTickIntervals) {
+      const tickInterval = baseTickInterval * tickMultiplier;
+      const tickCount = endValue / tickInterval;
+      const tickCountDifference = maxTickCount - tickCount;
+
+      if (
+        tickCountDifference <= smallestTickCountDifference &&
+        tickCountDifference >= 0
+      ) {
+        smallestTickCountDifference = tickCountDifference;
+        calculatedTickInterval = tickInterval;
+      }
+    }
+
+    tickMultiplier *= baseTickIntervalMultiplier;
+  }
+
+  const axisTicks = [0];
+  const tickCount = endValue / calculatedTickInterval;
+
+  for (let i = 1; i <= tickCount; i++) {
+    const newTick = axisTicks[i - 1] + calculatedTickInterval;
+
+    if (newTick >= endValue) {
+      break;
+    }
+
+    axisTicks.push(newTick);
+  }
+
+  axisTicks.push(endValue);
+
+  return axisTicks;
 };
 
 export default function TypingTestResults({
@@ -71,11 +112,11 @@ export default function TypingTestResults({
     <div className="flex w-full flex-col gap-4">
       <div className="flex justify-around text-4xl">
         <div>
-          <span>{formatNumberToHundredths(wpm)}</span>
+          <span>{round(wpm).toFixed(2)}</span>
           <span>wpm</span>
         </div>
         <div>
-          <span>{formatNumberToHundredths(acc)}</span>
+          <span>{round(acc).toFixed(2)}</span>
           <span>%</span>
         </div>
       </div>
@@ -98,7 +139,13 @@ export default function TypingTestResults({
               orientation="right"
               allowDecimals={false}
             />
-            <XAxis dataKey="relativeEndTime" name="Elapsed Time" unit="s" />
+            <XAxis
+              dataKey="relativeEndTime"
+              name="Elapsed Time"
+              unit="s"
+              type="number"
+              ticks={calculateXAxisTicks(round(testTime / 1000))}
+            />
             <Line
               yAxisId="left"
               type="monotone"
@@ -126,7 +173,7 @@ export default function TypingTestResults({
       <div className="flex justify-end">
         <div>
           <div>
-            <span>Session: {formatNumberToHundredths(sessionTime)}</span>
+            <span>Session: {round(sessionTime / 1000).toFixed(2)}</span>
             <span>s</span>
           </div>
           <div className="text-right">
