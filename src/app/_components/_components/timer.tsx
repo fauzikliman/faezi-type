@@ -1,7 +1,7 @@
-import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
+import { type Dispatch, type SetStateAction, useEffect } from "react";
 import { formatToHoursMinutesSeconds } from "@/lib/format-number";
 
-const TIMER_INTERVAL = 100;
+const TIMER_INTERVAL = 250;
 
 export default function Timer({
   time,
@@ -14,25 +14,25 @@ export default function Timer({
   isRunning: boolean;
   className?: string;
 }) {
-  const intervalIdRef = useRef(0);
-  const timeStartRef = useRef(0);
-
   useEffect(() => {
+    if (!isRunning) return;
+
+    let previousTime = Date.now();
+
     const updateTime = () => {
       const now = Date.now();
-      const timeDiff = now - timeStartRef.current;
+      const timeDiff = now - previousTime;
 
       setTime((t) => t + timeDiff);
-      timeStartRef.current = now;
+      previousTime = now;
     };
 
-    if (!isRunning) {
+    const intervalId = setInterval(updateTime, TIMER_INTERVAL);
+
+    return () => {
+      clearInterval(intervalId);
       updateTime();
-    }
-
-    intervalIdRef.current = window.setInterval(updateTime, TIMER_INTERVAL);
-
-    return () => window.clearInterval(intervalIdRef.current);
+    };
   }, [setTime, isRunning]);
 
   return <span className={className}>{formatToHoursMinutesSeconds(time)}</span>;
