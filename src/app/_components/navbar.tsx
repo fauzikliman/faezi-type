@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useAppState } from "@/contexts/app-state";
 import useModal from "@/hooks/use-modal";
+import useTimer from "@/hooks/use-timer";
 import GearIcon from "@/icons/gear-icon";
 import { Settings } from "./_components/settings";
+import Timer from "./_components/timer";
 
 export default function Navbar() {
   const { isTyping, setIsTyping, setIsTypingTestVisible } = useAppState();
   const settingsModal = useModal(false);
+  const afkTimer = useTimer();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -27,6 +30,14 @@ export default function Navbar() {
     };
   }, [setIsTyping, settingsModal]);
 
+  useEffect(() => {
+    if (isTyping) {
+      afkTimer.end();
+    } else {
+      afkTimer.start();
+    }
+  }, [isTyping, afkTimer.start, afkTimer.end]);
+
   return (
     <nav
       className={clsx(
@@ -41,7 +52,12 @@ export default function Navbar() {
       >
         FAEZI TYPE
       </Link>
-      <div className="flex">
+      <div className="flex items-center gap-2">
+        <Timer
+          time={afkTimer.time}
+          setTime={afkTimer.setTime}
+          isRunning={afkTimer.isRunning}
+        />
         <button
           type="button"
           className="cursor-pointer rounded p-2"
