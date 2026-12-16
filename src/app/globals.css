@@ -1,26 +1,142 @@
 @import "tailwindcss";
 
+@layer base {
+  input[type="number"] {
+    appearance: textfield;
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+  }
+
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select::picker-icon,
+  option::checkmark {
+    display: none;
+  }
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: oklch(0.9725 0.0198 70);
+  --foreground: oklch(0.4352 0.0685 47.46);
+  --muted-foreground: oklch(0.68 0.028 55);
+
+  --card: oklch(0.984 0.014 70);
+  --card-foreground: oklch(0.422 0.067 47.46);
+
+  --scrim: oklch(0.25 0.035 47.46 / 0.45);
+  --modal: oklch(0.991 0.0095 70);
+  --modal-foreground: oklch(0.41 0.065 47.46);
+  --modal-muted-foreground: oklch(0.675 0.032 58);
+
+  --popover: oklch(0.9965 0.0055 70);
+  --popover-foreground: oklch(0.398 0.063 47.46);
+  --popover-muted-foreground: oklch(0.55 0.043 47.46);
+
+  --popover-hover: oklch(0.955 0.022 70);
+  --popover-hover-foreground: oklch(0.365 0.068 47.46);
+
+  --primary: oklch(0.7137 0.1463 51.57);
+  --primary-hover: oklch(from var(--primary) calc(l - 0.06) c h);
+  --primary-foreground: var(--background);
+
+  --secondary: oklch(0.9006 0.0387 60.96);
+  --secondary-hover: oklch(from var(--secondary) calc(l - 0.06) c h);
+  --secondary-foreground: var(--foreground);
+
+  --tertiary-hover: oklch(0.9375 0.0273 63.95);
+
+  --selection: oklch(0.875 0.085 62);
+  --selection-foreground: var(--foreground);
+
+  --line: oklch(0.895 0.022 70);
+
+  --input: oklch(0 0 0 / 0.03);
+
+  --error-foreground: oklch(0.495 0.205 26.5);
+
+  --scrollbar-thumb: oklch(from var(--foreground) l c h / 0.22);
+
+  --icon: oklch(0.6735 0.0711 55.15);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-scrim: var(--scrim);
+  --color-modal: var(--modal);
+  --color-modal-foreground: var(--modal-foreground);
+  --color-modal-muted-foreground: var(--modal-muted-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover-muted-foreground: var(--popover-muted-foreground);
+
+  --color-popover-hover: var(--popover-hover);
+  --color-popover-hover-foreground: var(--popover-hover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-tertiary-hover: var(--tertiary-hover);
+
+  --color-line: var(--line);
+
+  --color-input: var(--input);
+
+  --color-error-foreground: var(--error-foreground);
+
+  --color-icon: var(--icon);
+
+  --font-mono: var(--font-roboto-mono, monospace);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --animate-opaque-underline: opaque-underline 1s ease-in-out infinite;
+
+  @keyframes opaque-underline {
+    0%,
+    100% {
+      text-decoration-color: currentColor;
+    }
+    50% {
+      text-decoration-color: color-mix(in srgb, currentColor 0%, transparent);
+    }
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-mono);
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::selection {
+  background-color: var(--selection);
+  color: var(--selection-foreground);
+}
+
+::picker(select) {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+
+option:hover {
+  background: var(--popover-hover);
 }
