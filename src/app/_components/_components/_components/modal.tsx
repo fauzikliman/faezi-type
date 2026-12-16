@@ -39,7 +39,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center-safe justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center-safe justify-center overflow-y-auto bg-scrim p-4 backdrop-blur-sm"
       aria-hidden="true"
     >
       <button
@@ -52,21 +52,21 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`${width} ${height} z-10 flex transform flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-2xl transition-all`}
+        className={`${width} ${height} z-10 flex transform flex-col overflow-hidden rounded-xl bg-modal text-modal-foreground shadow-2xl transition-all`}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h3 id="modal-title" className="text-lg font-semibold text-slate-800">
+        <div className="flex items-center justify-between px-6 py-4">
+          <h3 id="modal-title" className="text-lg font-semibold">
             {title}
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            className="cursor-pointer rounded-md p-1.5 transition-colors hover:bg-tertiary-hover"
             aria-label="Close Modal"
           >
             <svg
               aria-labelledby="modal-title"
-              className="h-5 w-5"
+              className="h-5 w-5 stroke-icon"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -81,11 +81,11 @@ export default function Modal({
             </svg>
           </button>
         </div>
-        <div className="flex flex-1 px-6 py-4 text-sm leading-relaxed text-slate-600">
+        <div className="flex flex-1 px-6 py-4 text-sm leading-relaxed">
           {children}
         </div>
         {footer && (
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4">
+          <div className="flex items-center justify-end gap-3 px-6 py-4">
             {footer}
           </div>
         )}

@@ -63,7 +63,7 @@ export default function Navbar() {
           className="cursor-pointer rounded p-2"
           onClick={settingsModal.toggleModal}
         >
-          <GearIcon className="h-6 w-6" />
+          <GearIcon className="h-8 w-8 stroke-icon" strokeWidth={4} />
         </button>
       </div>
       <Settings

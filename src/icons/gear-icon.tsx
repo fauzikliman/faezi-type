@@ -3,23 +3,17 @@ Source: https://www.svgrepo.com/svg/365426/gear-thin/
 License: MIT — https://www.svgrepo.com/page/licensing/#MIT
 Author/source link: https://github.com/phosphor-icons/phosphor-icons
  Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools  */
-import { useId } from "react";
 
 type GearIconParams = {
   className: string;
+  strokeWidth: number;
 };
 
 export default function GearIcon(props: GearIconParams) {
-  const id = useId();
-
   return (
     <svg
       xmlns={"http://www.w3.org/2000/svg"}
-      fill={"#000000"}
-      strokeWidth={2}
-      height={"1em"}
       viewBox={"0 0 256.00098 256.00098"}
-      id={`${id}-1`}
       aria-hidden={"true"}
       focusable={"false"}
       {...props}

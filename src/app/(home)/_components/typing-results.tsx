@@ -1,9 +1,9 @@
 import {
-  autoTheme,
   CartesianGrid,
   ComposedChart,
   Legend,
   Line,
+  type RechartsTheme,
   RechartsThemeProvider,
   Scatter,
   Tooltip,
@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { formatToHoursMinutesSeconds } from "@/lib/format-number";
+import CustomTooltip from "./_components/CustomTooltip";
 
 const round = (number: number) => {
   return Math.round((number + Number.EPSILON) * 100) / 100;
@@ -60,6 +61,42 @@ const calculateXAxisTicks = (endValue: number): number[] => {
 
   return axisTicks;
 };
+
+const chartTheme: RechartsTheme = {
+  typography: {
+    color: "var(--foreground)",
+  },
+  chart: {
+    width: "100%",
+    height: "100%",
+  },
+  axis: {
+    stroke: "var(--foreground)",
+  },
+  grid: {
+    stroke: "oklch(0.89 0.025 65)",
+    strokeDasharray: "4 4",
+  },
+  graphicalItems: [{ stroke: "var(--foreground)" }],
+};
+
+const dataKeyDisplayConfig = new Map<
+  string,
+  { display: string; sortOrder: number; fontColor: string }
+>([
+  [
+    "runningWpm",
+    { display: "Test WPM", sortOrder: 0, fontColor: "oklch(0.45 0.14 250)" },
+  ],
+  [
+    "individualWpm",
+    { display: "Word WPM", sortOrder: 1, fontColor: "oklch(0.68 0.12 28)" },
+  ],
+  [
+    "timesFailed",
+    { display: "Times Failed", sortOrder: 2, fontColor: "oklch(0.70 0.12 75)" },
+  ],
+]);
 
 export default function TypingTestResults({
   testTime,
@@ -122,52 +159,60 @@ export default function TypingTestResults({
         </div>
       </div>
       <div className={"h-80"}>
-        <RechartsThemeProvider value={autoTheme}>
-          <ComposedChart
-            style={{
-              width: "100%",
-              height: "100%",
-            }}
-            data={data}
-            tabIndex={-1}
-          >
-            <CartesianGrid />
-            <YAxis yAxisId="left" width="auto" niceTicks="auto" unit="wpm" />
+        <RechartsThemeProvider value={chartTheme}>
+          <ComposedChart data={data} tabIndex={-1}>
+            <CartesianGrid yAxisId="left" />
+            <YAxis yAxisId="left" niceTicks="auto" unit="wpm" />
             <YAxis
               yAxisId="right"
-              width="auto"
               niceTicks="snap125"
               orientation="right"
               allowDecimals={false}
             />
             <XAxis
-              dataKey="relativeEndTime"
               name="Elapsed Time"
-              unit="s"
+              dataKey="relativeEndTime"
               type="number"
+              unit="s"
               ticks={calculateXAxisTicks(round(testTime / 1000))}
             />
-            <Line
-              yAxisId="left"
-              type="monotone"
-              dataKey="individualWpm"
-              name="Word WPM"
-            />
-            <Line
-              yAxisId="left"
-              type="monotone"
-              dataKey="runningWpm"
-              name="Test WPM"
-            />
             <Scatter
+              name={dataKeyDisplayConfig.get("timesFailed")?.display}
+              dataKey="timesFailed"
               yAxisId="right"
               type="monotone"
-              dataKey="timesFailed"
-              fill="#ED4337"
-              name="Times Failed"
+              fill={dataKeyDisplayConfig.get("timesFailed")?.fontColor}
             />
-            <Tooltip />
-            <Legend position="bottom" />
+            <Line
+              name={dataKeyDisplayConfig.get("individualWpm")?.display}
+              dataKey="individualWpm"
+              yAxisId="left"
+              type="monotone"
+              stroke={dataKeyDisplayConfig.get("individualWpm")?.fontColor}
+            />
+            <Line
+              name={dataKeyDisplayConfig.get("runningWpm")?.display}
+              dataKey="runningWpm"
+              yAxisId="left"
+              type="monotone"
+              stroke={dataKeyDisplayConfig.get("runningWpm")?.fontColor}
+            />
+            <Tooltip
+              content={(props) => (
+                <CustomTooltip
+                  {...props}
+                  dataKeyDisplayConfig={dataKeyDisplayConfig}
+                />
+              )}
+            />
+            <Legend
+              position="bottom"
+              itemSorter={(item) =>
+                Number(
+                  dataKeyDisplayConfig.get(String(item.dataKey))?.sortOrder,
+                )
+              }
+            />
           </ComposedChart>
         </RechartsThemeProvider>
       </div>

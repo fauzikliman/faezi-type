@@ -18,13 +18,13 @@ export default function WordList({
     <div className="flex h-full flex-col">
       <p>{words.length} Discovered Words</p>
       <div className="relative flex-1">
-        <div className="absolute inset-0 overflow-auto">
+        <div className="absolute inset-0 overflow-auto" tabIndex={-1}>
           {displayedWords.map((word) => (
             <p key={word.id} className="whitespace-pre">
-              <span className="text-gray-500 select-none">
+              <span className="text-modal-muted-foreground select-none">
                 {word.lineNumber}:
               </span>
-              <span className="text-gray-700"> {word.text}</span>
+              <span> {word.text}</span>
             </p>
           ))}
         </div>

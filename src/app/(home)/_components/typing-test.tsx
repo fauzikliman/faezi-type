@@ -186,6 +186,11 @@ export function TypingTest({
             }
           }
         } else if (!isCurrentWordFailed) {
+          console.log(
+            `|${words[currentWordIndex].text}|`,
+            `|${newInputValue}|`,
+          );
+
           setIsCurrentWordFailed(true);
           setWords((prevWords: Word[]) =>
             prevWords.map((word, index) =>
@@ -232,8 +237,8 @@ export function TypingTest({
                 {
                   "line-through":
                     word.timesFailed > 0 && index < currentWordIndex,
-                  "text-gray-500": index < currentWordIndex,
-                  "text-red-500":
+                  "text-muted-foreground": index < currentWordIndex,
+                  "text-error-foreground":
                     isCurrentWordFailed && index === currentWordIndex,
                   "underline": index === currentWordIndex,
                   "animate-opaque-underline":

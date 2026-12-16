@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import {
   useTypingTestSettings,
@@ -6,6 +7,7 @@ import {
 } from "@/contexts/typing-test-settings";
 import caseSensitivePangram from "@/data/word-pools/case-sensitive-pangram.json";
 import english5k from "@/data/word-pools/english-5k.json";
+import ChevronDownIcon from "@/icons/chevron-down-icon";
 import Modal from "./_components/modal";
 import WordList from "./_components/word-list";
 
@@ -69,12 +71,15 @@ export function Settings({
   const [wordPoolInputValue, setWordPoolInputValue] = useState<string>(
     wordPool.join(" "),
   );
-  const [wordLimitInputValue, setWordLimitInputValue] =
-    useState<number>(wordLimit);
+  const [wordLimitInputValue, setWordLimitInputValue] = useState<string>(
+    String(wordLimit),
+  );
   const [
     wordBatchGeneratorTypeInputValue,
     setWordBatchGeneratorTypeInputValue,
   ] = useState<WordBatchGeneratorType>(wordBatchGeneratorType);
+
+  const [isWordLimitValid, setIsWordLimitValid] = useState(true);
 
   const [normalizedWordPoolInputValue, setNormalizedWordPoolValue] = useState<
     string[]
@@ -92,12 +97,22 @@ export function Settings({
     );
   }, [wordPoolInputValue]);
 
+  const closeModal = () => {
+    setWordPoolTypeInputValue(wordPoolType);
+    setWordPoolInputValue(wordPool.join(" "));
+    setWordLimitInputValue(String(wordLimit));
+    setWordBatchGeneratorTypeInputValue(wordBatchGeneratorType);
+    setIsWordLimitValid(true);
+
+    onClose();
+  };
+
   const onSaveClickHandler = () => {
     setWordPoolType(wordPoolTypeInputValue);
     setWordPool(normalize(wordPoolInputValue));
-    setWordLimit(wordLimitInputValue);
+    setWordLimit(Number(wordLimitInputValue));
     setWordBatchGeneratorType(wordBatchGeneratorTypeInputValue);
-    onClose();
+    closeModal();
   };
 
   const onWordPoolTypeChangeHandler = (
@@ -118,24 +133,38 @@ export function Settings({
     }
   };
 
+  const onWordLimitInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const newInputValue = event.currentTarget.value;
+
+    setIsWordLimitValid(Number(newInputValue) > 0);
+    setWordLimitInputValue(newInputValue);
+  };
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={closeModal}
       title="Settings"
       footer={
         <>
           <button
             type="button"
             onClick={onSaveClickHandler}
-            className="cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
+            disabled={!isWordLimitValid}
+            className={clsx(
+              {
+                "cursor-pointer hover:bg-primary-hover": isWordLimitValid,
+                "opacity-50": !isWordLimitValid,
+              },
+              "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors",
+            )}
           >
             Save Changes
           </button>
           <button
             type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100"
+            onClick={closeModal}
+            className="cursor-pointer rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary-hover"
           >
             Cancel
           </button>
@@ -149,52 +178,75 @@ export function Settings({
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <p className="px-1 text-xs">Word Pool:</p>
-              <select
-                className="border p-1"
-                value={wordPoolTypeInputValue}
-                onChange={onWordPoolTypeChangeHandler}
-              >
-                {WORD_POOL_OPTIONS.map((option) => (
-                  <option key={option.display} value={option.value}>
-                    {option.display}
-                  </option>
-                ))}
-              </select>
+              <div className="relative flex items-center">
+                <select
+                  className="peer w-full rounded-sm border px-2 py-1"
+                  value={wordPoolTypeInputValue}
+                  onChange={onWordPoolTypeChangeHandler}
+                >
+                  {WORD_POOL_OPTIONS.map((option) => (
+                    <option
+                      className="px-2 py-1"
+                      key={option.display}
+                      value={option.value}
+                    >
+                      {option.display}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon
+                  className="pointer-events-none absolute right-1 h-5 w-5 stroke-icon peer-open:rotate-180"
+                  strokeWidth={1}
+                />
+              </div>
             </div>
             <div className="flex flex-col gap-2">
               <p className="px-1 text-xs">Word Generator:</p>
-              <select
-                className="border p-1"
-                value={wordBatchGeneratorTypeInputValue}
-                onChange={(e) =>
-                  setWordBatchGeneratorTypeInputValue(
-                    Number(e.currentTarget.value) as WordBatchGeneratorType,
-                  )
-                }
-              >
-                {WORD_BATCH_GENERATOR_OPTIONS.map((option) => (
-                  <option key={option.display} value={option.value}>
-                    {option.display}
-                  </option>
-                ))}
-              </select>
+              <div className="relative flex items-center">
+                <select
+                  className="peer w-full rounded-sm border px-2 py-1"
+                  value={wordBatchGeneratorTypeInputValue}
+                  onChange={(e) =>
+                    setWordBatchGeneratorTypeInputValue(
+                      Number(e.currentTarget.value) as WordBatchGeneratorType,
+                    )
+                  }
+                >
+                  {WORD_BATCH_GENERATOR_OPTIONS.map((option) => (
+                    <option
+                      className="px-2 py-1"
+                      key={option.display}
+                      value={option.value}
+                    >
+                      {option.display}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon
+                  className="pointer-events-none absolute right-1 h-5 w-5 stroke-icon peer-open:rotate-180"
+                  strokeWidth={1}
+                />
+              </div>
             </div>
             <div className="flex flex-col gap-2">
               <p className="px-1 text-xs">Word Limit:</p>
               <input
-                className="p-1"
+                className="rounded-sm bg-input px-2 py-1"
                 type="number"
                 value={wordLimitInputValue}
-                onChange={(e) =>
-                  setWordLimitInputValue(Number(e.currentTarget.value))
-                }
+                onChange={onWordLimitInputChange}
               />
+              {!isWordLimitValid && (
+                <span className="text-sm text-error-foreground">
+                  Must be greater than 0!
+                </span>
+              )}
             </div>
           </div>
         </div>
         <div className="relative flex-1">
           <textarea
-            className="absolute inset-0 w-full resize-none border p-4"
+            className="absolute inset-0 w-full resize-none rounded-sm border bg-input p-4"
             value={wordPoolInputValue}
             onChange={(e) => setWordPoolInputValue(e.currentTarget.value)}
             disabled={wordPoolTypeInputValue !== WordPoolType.CUSTOM}
