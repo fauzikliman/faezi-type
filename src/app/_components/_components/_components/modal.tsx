@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { type ReactNode, useEffect } from "react";
 
 export default function Modal({
@@ -33,13 +34,12 @@ export default function Modal({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) {
-    return null;
-  }
-
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center-safe justify-center overflow-y-auto bg-scrim p-4 backdrop-blur-sm"
+      className={clsx(
+        { "hidden opacity-0": !isOpen },
+        "fixed inset-0 z-50 flex items-center-safe justify-center overflow-y-auto bg-scrim p-4 backdrop-blur-sm transition transition-discrete starting:opacity-0",
+      )}
       aria-hidden="true"
     >
       <button
