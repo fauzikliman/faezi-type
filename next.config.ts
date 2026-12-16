@@ -1,13 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "export",
+  basePath: process.env.BASE_PATH || "",
   agentRules: false,
-  cacheComponents: true,
+  cacheComponents: false,
   experimental: {
     agentUpgrade: false,
   },
-  partialPrefetching: true,
+  partialPrefetching: false,
   reactCompiler: true,
   turbopack: {
     rules: {
