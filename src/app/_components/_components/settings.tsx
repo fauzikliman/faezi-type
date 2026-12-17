@@ -1,5 +1,11 @@
 import clsx from "clsx";
-import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   useTypingTestSettings,
   WordBatchGeneratorType,
@@ -97,22 +103,27 @@ export function Settings({
     );
   }, [wordPoolInputValue]);
 
-  const closeModal = () => {
+  const initInputs = useEffectEvent(() => {
     setWordPoolTypeInputValue(wordPoolType);
     setWordPoolInputValue(wordPool.join(" "));
     setWordLimitInputValue(String(wordLimit));
     setWordBatchGeneratorTypeInputValue(wordBatchGeneratorType);
     setIsWordLimitValid(true);
+  });
 
-    onClose();
-  };
+  useEffect(() => {
+    if (isOpen) {
+      initInputs();
+    }
+  }, [isOpen]);
 
   const onSaveClickHandler = () => {
     setWordPoolType(wordPoolTypeInputValue);
     setWordPool(normalize(wordPoolInputValue));
     setWordLimit(Number(wordLimitInputValue));
     setWordBatchGeneratorType(wordBatchGeneratorTypeInputValue);
-    closeModal();
+
+    onClose();
   };
 
   const onWordPoolTypeChangeHandler = (
@@ -143,7 +154,7 @@ export function Settings({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={closeModal}
+      onClose={onClose}
       title="Settings"
       footer={
         <>
@@ -163,7 +174,7 @@ export function Settings({
           </button>
           <button
             type="button"
-            onClick={closeModal}
+            onClick={onClose}
             className="cursor-pointer rounded-md bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary-hover"
           >
             Cancel
