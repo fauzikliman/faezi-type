@@ -6,8 +6,8 @@ import {
   useTypingTestSettings,
   WordBatchGeneratorType,
 } from "@/contexts/typing-test-settings";
-import TypingTestResults from "./_components/typing-results";
 import { type OnCompleteParams, TypingTest } from "./_components/typing-test";
+import TypingTestResults from "./_components/typing-test-results";
 import { random, repeat, shuffle, simple } from "./_lib/word-batch-generators";
 
 const WORD_REPEAT_COUNT_MAX = 3;
