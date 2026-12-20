@@ -57,7 +57,7 @@
 
   --line: oklch(0.895 0.022 70);
 
-  --input: oklch(0 0 0 / 0.03);
+  --input: oklch(0 0 0 / 0);
 
   --error-foreground: oklch(0.495 0.205 26.5);
 

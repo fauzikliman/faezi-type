@@ -60,7 +60,7 @@ export default function Navbar() {
         />
         <button
           type="button"
-          className="cursor-pointer rounded-full p-1 transition-colors hover:bg-tertiary-hover"
+          className="cursor-pointer rounded-md p-1 transition-colors hover:bg-tertiary-hover"
           onClick={settingsModal.toggleModal}
         >
           <GearIcon className="h-8 w-8 stroke-icon" strokeWidth={4} />

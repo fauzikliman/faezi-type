@@ -166,12 +166,16 @@ export function Settings({
               <p className="px-1 text-xs">Word Pool:</p>
               <div className="relative flex items-center">
                 <select
-                  className="peer w-full rounded-sm border px-2 py-1 hover:cursor-pointer"
+                  className="peer w-full rounded-sm border border-line px-2 py-1 hover:cursor-pointer"
                   value={wordPoolTypeInputValue}
                   onChange={onWordPoolTypeChangeHandler}
                 >
                   {Array.from(WORD_POOL_DISPLAYS).map(([key, display]) => (
-                    <option className="px-2 py-1" key={key} value={key}>
+                    <option
+                      className="px-2 py-1 hover:cursor-pointer"
+                      key={key}
+                      value={key}
+                    >
                       {display}
                     </option>
                   ))}
@@ -186,7 +190,7 @@ export function Settings({
               <p className="px-1 text-xs">Word Generator:</p>
               <div className="relative flex items-center">
                 <select
-                  className="peer w-full rounded-sm border px-2 py-1 hover:cursor-pointer"
+                  className="peer w-full rounded-sm border border-line px-2 py-1 hover:cursor-pointer"
                   value={wordBatchGeneratorTypeInputValue}
                   onChange={(e) =>
                     setWordBatchGeneratorTypeInputValue(
@@ -196,7 +200,11 @@ export function Settings({
                 >
                   {Array.from(WORD_BATCH_GENERATOR_DISPLAYS).map(
                     ([key, display]) => (
-                      <option className="px-2 py-1" key={key} value={key}>
+                      <option
+                        className="px-2 py-1 hover:cursor-pointer"
+                        key={key}
+                        value={key}
+                      >
                         {display}
                       </option>
                     ),
@@ -211,7 +219,7 @@ export function Settings({
             <div className="flex flex-col gap-2">
               <p className="px-1 text-xs">Word Limit:</p>
               <input
-                className="rounded-sm bg-input px-2 py-1"
+                className="rounded-sm border border-line bg-input px-2 py-1 focus:outline-primary"
                 type="number"
                 value={wordLimitInputValue}
                 onChange={onWordLimitInputChange}
@@ -226,7 +234,7 @@ export function Settings({
         </div>
         <div className="relative flex-1">
           <textarea
-            className="absolute inset-0 w-full resize-none rounded-sm border bg-input p-4"
+            className="absolute inset-0 w-full resize-none rounded-sm border border-line bg-input p-4 focus:outline-primary"
             value={wordPoolInputValue}
             onChange={(e) => setWordPoolInputValue(e.currentTarget.value)}
             disabled={wordPoolTypeInputValue !== WordPoolType.CUSTOM}
