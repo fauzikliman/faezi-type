@@ -46,7 +46,7 @@ export default function Navbar() {
       )}
     >
       <Link
-        className="text-xl font-bold"
+        className="rounded-sm px-2 py-1 text-xl font-bold transition-colors hover:text-primary"
         href="/"
         onClick={() => setIsTypingTestVisible(true)}
       >
@@ -60,7 +60,7 @@ export default function Navbar() {
         />
         <button
           type="button"
-          className="cursor-pointer rounded p-2"
+          className="cursor-pointer rounded-full p-1 transition-colors hover:bg-tertiary-hover"
           onClick={settingsModal.toggleModal}
         >
           <GearIcon className="h-8 w-8 stroke-icon" strokeWidth={4} />

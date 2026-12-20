@@ -32,7 +32,7 @@ export default function CustomTooltip({
   dataKeys.sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
-    <div className="flex flex-col items-center gap-2 rounded-md border border-line bg-popover px-6 py-2 text-popover-foreground">
+    <div className="flex flex-col items-center gap-2 rounded-md border border-line bg-popover px-6 py-2 text-popover-foreground shadow-sm">
       <div className="w-full border-b border-line pt-2 pb-4 text-center">
         <p className="font-bold">{word}</p>
       </div>

@@ -21,9 +21,27 @@ export enum WordBatchGeneratorType {
   REPEAT,
   SHUFFLE,
   RANDOM,
-  ADAPTIVE_SHUFFLE,
-  ADAPTIVE_RANDOM,
+  CARRYOVER_SHUFFLE,
+  CARRYOVER_RANDOM,
 }
+
+export const WORD_POOL_DISPLAYS: Map<WordPoolType, string> = new Map([
+  [WordPoolType.CUSTOM, "Custom"],
+  [WordPoolType.ENGLISH_5K, "English 5k"],
+  [WordPoolType.CASE_SENSITIVE_PANGRAM, "Case Sensitive Pangram"],
+]);
+
+export const WORD_BATCH_GENERATOR_DISPLAYS: Map<
+  WordBatchGeneratorType,
+  string
+> = new Map([
+  [WordBatchGeneratorType.CARRYOVER_RANDOM, "Carryover Random"],
+  [WordBatchGeneratorType.CARRYOVER_SHUFFLE, "Carryover Shuffle"],
+  [WordBatchGeneratorType.RANDOM, "Random"],
+  [WordBatchGeneratorType.REPEAT, "Repeat"],
+  [WordBatchGeneratorType.SHUFFLE, "Shuffle"],
+  [WordBatchGeneratorType.SIMPLE, "Simple"],
+]);
 
 interface TypingTestSettings {
   wordPoolType: WordPoolType;

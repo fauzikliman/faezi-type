@@ -13,14 +13,14 @@ import { useAppState } from "@/contexts/app-state";
 interface Word {
   id: string;
   text: string;
-  timesFailed: number;
+  failedAttempts: string[];
 }
 
 export interface OnCompleteParams {
   time: number;
   words: {
     text: string;
-    timesFailed: number;
+    failedAttempts: string[];
     time: number;
     relativeEndTime: number;
   }[];
@@ -46,7 +46,7 @@ export function TypingTest({
     initialWords.map<Word>((word: string) => ({
       id: crypto.randomUUID(),
       text: word,
-      timesFailed: 0,
+      failedAttempts: [],
     })),
   );
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
@@ -159,7 +159,7 @@ export function TypingTest({
               time: testTimeRef.current.typingSum,
               words: words.map((word, index) => ({
                 text: word.text,
-                timesFailed: word.timesFailed,
+                failedAttempts: word.failedAttempts,
                 time: wordTimesRef.current[index].typingSum,
                 relativeEndTime: wordTimesRef.current[index].relativeEndTime,
               })),
@@ -191,11 +191,16 @@ export function TypingTest({
             `|${newInputValue}|`,
           );
 
+          const newfailedAttempts = [
+            ...words[currentWordIndex].failedAttempts,
+            newInputValue,
+          ];
+
           setIsCurrentWordFailed(true);
           setWords((prevWords: Word[]) =>
             prevWords.map((word, index) =>
               index === currentWordIndex
-                ? { ...word, timesFailed: word.timesFailed + 1 }
+                ? { ...word, failedAttempts: newfailedAttempts }
                 : word,
             ),
           );
@@ -236,7 +241,7 @@ export function TypingTest({
               className={clsx(
                 {
                   "line-through":
-                    word.timesFailed > 0 && index < currentWordIndex,
+                    word.failedAttempts.length > 0 && index < currentWordIndex,
                   "text-muted-foreground": index < currentWordIndex,
                   "text-error-foreground":
                     isCurrentWordFailed && index === currentWordIndex,
