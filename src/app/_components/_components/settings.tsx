@@ -8,7 +8,9 @@ import {
 } from "react";
 import {
   useTypingTestSettings,
-  WordBatchGeneratorType,
+  WORD_BATCH_GENERATOR_DISPLAYS,
+  WORD_POOL_DISPLAYS,
+  type WordBatchGeneratorType,
   WordPoolType,
 } from "@/contexts/typing-test-settings";
 import caseSensitivePangram from "@/data/word-pools/case-sensitive-pangram.json";
@@ -16,33 +18,6 @@ import english5k from "@/data/word-pools/english-5k.json";
 import ChevronDownIcon from "@/icons/chevron-down-icon";
 import Modal from "./_components/modal";
 import WordList from "./_components/word-list";
-
-const WORD_POOL_OPTIONS: { display: string; value: WordPoolType }[] = [
-  { display: "Custom", value: WordPoolType.CUSTOM },
-  { display: "English 5k", value: WordPoolType.ENGLISH_5K },
-  {
-    display: "Case Sensitive Pangram",
-    value: WordPoolType.CASE_SENSITIVE_PANGRAM,
-  },
-];
-
-const WORD_BATCH_GENERATOR_OPTIONS: {
-  display: string;
-  value: WordBatchGeneratorType;
-}[] = [
-  {
-    display: "Adaptive Random",
-    value: WordBatchGeneratorType.ADAPTIVE_RANDOM,
-  },
-  {
-    display: "Adaptive Shuffle",
-    value: WordBatchGeneratorType.ADAPTIVE_SHUFFLE,
-  },
-  { display: "Random", value: WordBatchGeneratorType.RANDOM },
-  { display: "Repeat", value: WordBatchGeneratorType.REPEAT },
-  { display: "Shuffle", value: WordBatchGeneratorType.SHUFFLE },
-  { display: "Simple", value: WordBatchGeneratorType.SIMPLE },
-];
 
 function normalize(word: string): string[] {
   const trimmedWord = word.trim();
@@ -191,17 +166,13 @@ export function Settings({
               <p className="px-1 text-xs">Word Pool:</p>
               <div className="relative flex items-center">
                 <select
-                  className="peer w-full rounded-sm border px-2 py-1"
+                  className="peer w-full rounded-sm border px-2 py-1 hover:cursor-pointer"
                   value={wordPoolTypeInputValue}
                   onChange={onWordPoolTypeChangeHandler}
                 >
-                  {WORD_POOL_OPTIONS.map((option) => (
-                    <option
-                      className="px-2 py-1"
-                      key={option.display}
-                      value={option.value}
-                    >
-                      {option.display}
+                  {Array.from(WORD_POOL_DISPLAYS).map(([key, display]) => (
+                    <option className="px-2 py-1" key={key} value={key}>
+                      {display}
                     </option>
                   ))}
                 </select>
@@ -215,7 +186,7 @@ export function Settings({
               <p className="px-1 text-xs">Word Generator:</p>
               <div className="relative flex items-center">
                 <select
-                  className="peer w-full rounded-sm border px-2 py-1"
+                  className="peer w-full rounded-sm border px-2 py-1 hover:cursor-pointer"
                   value={wordBatchGeneratorTypeInputValue}
                   onChange={(e) =>
                     setWordBatchGeneratorTypeInputValue(
@@ -223,15 +194,13 @@ export function Settings({
                     )
                   }
                 >
-                  {WORD_BATCH_GENERATOR_OPTIONS.map((option) => (
-                    <option
-                      className="px-2 py-1"
-                      key={option.display}
-                      value={option.value}
-                    >
-                      {option.display}
-                    </option>
-                  ))}
+                  {Array.from(WORD_BATCH_GENERATOR_DISPLAYS).map(
+                    ([key, display]) => (
+                      <option className="px-2 py-1" key={key} value={key}>
+                        {display}
+                      </option>
+                    ),
+                  )}
                 </select>
                 <ChevronDownIcon
                   className="pointer-events-none absolute right-1 h-5 w-5 stroke-icon peer-open:rotate-180"

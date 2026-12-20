@@ -4,20 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { useAppState } from "@/contexts/app-state";
 import {
   useTypingTestSettings,
+  WORD_BATCH_GENERATOR_DISPLAYS,
+  WORD_POOL_DISPLAYS,
   WordBatchGeneratorType,
 } from "@/contexts/typing-test-settings";
 import { type OnCompleteParams, TypingTest } from "./_components/typing-test";
 import TypingTestResults from "./_components/typing-test-results";
 import { random, repeat, shuffle, simple } from "./_lib/word-batch-generators";
 
-const WORD_REPEAT_COUNT_MAX = 3;
-const WORD_REPEAT_COUNT_START = 3;
-const WORD_REPEAT_COUNT_INCREMENT = 1;
+const CARRYOVER_APPEARANCE_COUNT_MAX = 3;
+const CARRYOVER_APPEARANCE_COUNT_START = 3;
+const CARRYOVER_APPEARANCE_COUNT_INCREMENT = 1;
 
 export default function Home() {
   const { setIsTyping, isTypingTestVisible, setIsTypingTestVisible } =
     useAppState();
-  const { wordPool, wordLimit, wordBatchGeneratorType } =
+  const { wordPoolType, wordPool, wordLimit, wordBatchGeneratorType } =
     useTypingTestSettings();
 
   const [testCountPrefix, setTestCountPrefix] = useState("");
@@ -25,18 +27,33 @@ export default function Home() {
   const [words, setWords] = useState<string[]>([]);
   const wordBatchGeneratorRef =
     useRef<Generator<string[], void, unknown>>(null);
-  const wordRepeatCountsRef = useRef<Map<string, number>>(new Map());
+  const carryoverWordsRef = useRef<Map<string, number>>(new Map());
 
-  const sessionTime = useRef(0);
+  const sessionTimeRef = useRef(0);
   const [testResults, setTestResults] = useState<{
+    testNumber: number;
     testTime: number;
     words: {
       text: string;
-      timesFailed: number;
+      failedAttempts: string[];
       time: number;
       relativeEndTime: number;
     }[];
-  }>({ testTime: 0, words: [] });
+    carryoverWords: Map<string, number>;
+    wordPoolType: string;
+    wordPoolSize: number;
+    wordBatchGeneratorType: string;
+    wordLimit: number;
+  }>({
+    testNumber: 0,
+    testTime: 0,
+    words: [],
+    carryoverWords: new Map(),
+    wordPoolType: "",
+    wordPoolSize: 0,
+    wordBatchGeneratorType: "",
+    wordLimit: 0,
+  });
 
   useEffect(() => {
     const handleMouseMove = () => {
@@ -53,21 +70,21 @@ export default function Home() {
   useEffect(() => {
     switch (wordBatchGeneratorType) {
       case WordBatchGeneratorType.RANDOM:
-      case WordBatchGeneratorType.ADAPTIVE_RANDOM:
+      case WordBatchGeneratorType.CARRYOVER_RANDOM:
         wordBatchGeneratorRef.current = random(wordPool, wordLimit);
         break;
       case WordBatchGeneratorType.REPEAT:
         wordBatchGeneratorRef.current = repeat(wordPool, wordLimit);
         break;
       case WordBatchGeneratorType.SHUFFLE:
-      case WordBatchGeneratorType.ADAPTIVE_SHUFFLE:
+      case WordBatchGeneratorType.CARRYOVER_SHUFFLE:
         wordBatchGeneratorRef.current = shuffle(wordPool, wordLimit);
         break;
       default:
         wordBatchGeneratorRef.current = simple(wordPool, wordLimit);
     }
 
-    wordRepeatCountsRef.current = new Map();
+    carryoverWordsRef.current = new Map();
     const updatedWords = wordBatchGeneratorRef.current.next().value || [];
     setWords(updatedWords);
     setTestCountPrefix(crypto.randomUUID());
@@ -75,52 +92,65 @@ export default function Home() {
   }, [wordPool, wordLimit, wordBatchGeneratorType]);
 
   const onTypingTestComplete = ({ time, words }: OnCompleteParams) => {
-    setTestResults({
-      testTime: time,
-      words: words,
-    });
     setIsTyping(false);
     setIsTypingTestVisible(false);
-    sessionTime.current += time;
+    sessionTimeRef.current += time;
 
-    let newWords: string[] = [];
     let missedWords: string[] = [];
 
     if (
-      wordBatchGeneratorType === WordBatchGeneratorType.ADAPTIVE_RANDOM ||
-      wordBatchGeneratorType === WordBatchGeneratorType.ADAPTIVE_SHUFFLE
+      wordBatchGeneratorType === WordBatchGeneratorType.CARRYOVER_RANDOM ||
+      wordBatchGeneratorType === WordBatchGeneratorType.CARRYOVER_SHUFFLE
     ) {
       words.forEach((word) => {
-        const currentWordRepeatCount = wordRepeatCountsRef.current.get(
+        const currentCarryoverAppearanceCount = carryoverWordsRef.current.get(
           word.text,
         );
 
-        if (word.timesFailed > 0) {
-          let newWordRepeatCount = WORD_REPEAT_COUNT_START;
+        if (word.failedAttempts.length > 0) {
+          let newCarryoverAppearanceCount = CARRYOVER_APPEARANCE_COUNT_START;
 
-          if (currentWordRepeatCount) {
-            newWordRepeatCount = Math.min(
-              currentWordRepeatCount + WORD_REPEAT_COUNT_INCREMENT,
-              WORD_REPEAT_COUNT_MAX,
+          if (currentCarryoverAppearanceCount) {
+            newCarryoverAppearanceCount = Math.min(
+              currentCarryoverAppearanceCount +
+                CARRYOVER_APPEARANCE_COUNT_INCREMENT,
+              CARRYOVER_APPEARANCE_COUNT_MAX,
             );
           }
 
-          wordRepeatCountsRef.current.set(word.text, newWordRepeatCount);
-        } else if (currentWordRepeatCount) {
-          const newWordRepeatCount = currentWordRepeatCount - 1;
+          carryoverWordsRef.current.set(word.text, newCarryoverAppearanceCount);
+        } else if (currentCarryoverAppearanceCount) {
+          const newCarryoverAppearanceCount =
+            currentCarryoverAppearanceCount - 1;
 
-          if (newWordRepeatCount <= 0) {
-            wordRepeatCountsRef.current.delete(word.text);
+          if (newCarryoverAppearanceCount <= 0) {
+            carryoverWordsRef.current.delete(word.text);
           } else {
-            wordRepeatCountsRef.current.set(word.text, newWordRepeatCount);
+            carryoverWordsRef.current.set(
+              word.text,
+              newCarryoverAppearanceCount,
+            );
           }
         }
       });
 
-      missedWords = [...wordRepeatCountsRef.current.keys()];
+      missedWords = [...carryoverWordsRef.current.keys()];
     }
-    console.log(wordRepeatCountsRef.current);
-    console.log(missedWords);
+    console.log("carryoverWordsRef", carryoverWordsRef.current);
+
+    setTestResults({
+      testNumber: testCount,
+      testTime: time,
+      words: words,
+      carryoverWords: new Map(carryoverWordsRef.current),
+      wordPoolType: WORD_POOL_DISPLAYS.get(wordPoolType) || "UNDEFINED",
+      wordPoolSize: wordPool.length,
+      wordBatchGeneratorType:
+        WORD_BATCH_GENERATOR_DISPLAYS.get(wordBatchGeneratorType) ||
+        "UNDEFINED",
+      wordLimit: wordLimit,
+    });
+    let newWords: string[] = [];
 
     if (wordBatchGeneratorRef.current) {
       newWords = wordBatchGeneratorRef.current.next(missedWords).value || [];
@@ -142,10 +172,16 @@ export default function Home() {
         />
       ) : (
         <TypingTestResults
+          testNumber={testResults.testNumber}
+          sessionTime={sessionTimeRef.current}
           testTime={testResults.testTime}
-          sessionTime={sessionTime.current}
           words={testResults.words}
-          onClickNextTest={() => setIsTypingTestVisible(true)}
+          carryoverWords={testResults.carryoverWords}
+          wordPoolType={testResults.wordPoolType}
+          wordPoolSize={testResults.wordPoolSize}
+          wordBatchGeneratorType={testResults.wordBatchGeneratorType}
+          wordLimit={testResults.wordLimit}
+          onNextTestClick={() => setIsTypingTestVisible(true)}
         />
       )}
     </div>

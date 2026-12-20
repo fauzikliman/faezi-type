@@ -23,3 +23,7 @@ export function formatToHoursMinutesSeconds(time: number): string {
 
   return formattedTime;
 }
+
+export function round(number: number) {
+  return Math.round((number + Number.EPSILON) * 100) / 100;
+}
