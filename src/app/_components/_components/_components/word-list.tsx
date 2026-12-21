@@ -15,10 +15,13 @@ export default function WordList({
   );
 
   return (
-    <div className="flex h-full flex-col">
-      <p>{words.length} Discovered Words</p>
+    <div className="flex h-full flex-col gap-2">
+      <p className="text-xs">{words.length} words detected</p>
       <div className="relative flex-1">
-        <div className="absolute inset-0 overflow-auto" tabIndex={-1}>
+        <div
+          className="absolute inset-0 overflow-auto rounded-sm border border-line p-2"
+          tabIndex={-1}
+        >
           {displayedWords.map((word) => (
             <p key={word.id} className="whitespace-pre">
               <span className="text-modal-muted-foreground select-none">
