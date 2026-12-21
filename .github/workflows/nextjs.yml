@@ -32,9 +32,7 @@ jobs:
           restore-keys: ${{ runner.os }}-nextjs-
 
       - name: Build app
-        run: |
-          export BASE_PATH="/${GITHUB_REPOSITORY#*/}"
-          pnpm build
+        run: pnpm build
         env:
           NEXT_PUBLIC_COMMIT_ID: ${{ github.sha }}
 
