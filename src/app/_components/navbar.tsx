@@ -42,7 +42,7 @@ export default function Navbar() {
     <nav
       className={clsx(
         { "opacity-0": isTyping },
-        "container mx-auto flex h-16 items-center justify-between px-4 transition-opacity duration-300",
+        "container mx-auto flex items-center justify-between px-4 pt-2 transition-opacity duration-300",
       )}
     >
       <Link
