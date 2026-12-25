@@ -7,7 +7,7 @@ import {
 } from "react";
 
 const WINDOW_BUFFER_SIZE = 40;
-const WINDOW_TRANSITION_BUFFER_SIZE = 20;
+const WINDOW_TRANSITION_BUFFER_SIZE = 5;
 
 export default function WordList({
   words,
@@ -45,14 +45,15 @@ export default function WordList({
   });
 
   const getDisplayedWords = () => {
-    const begIndex = wordItemBegIndex;
-    const endIndex = wordItemBegIndex + windowSize + WINDOW_BUFFER_SIZE * 2;
+    const begIndex =
+      wordItemBegIndex >= wordItems.length ? 0 : wordItemBegIndex;
+    const endIndex = begIndex + windowSize + WINDOW_BUFFER_SIZE * 2;
 
     return wordItems.slice(begIndex, endIndex);
   };
 
   const configureVirtualWindow = useEffectEvent(() => {
-    const wordElement = document.getElementById(String(wordItemBegIndex));
+    const wordElement = document.getElementById("0");
     const newWordElementHeight = wordElement
       ? wordElement.getBoundingClientRect().height
       : 0;
@@ -122,7 +123,7 @@ export default function WordList({
     const wordsOuterContainerElement = wordsOuterContainerRef.current;
 
     if (wordsOuterContainerElement) {
-      resizeObserver.observe(wordsOuterContainerElement);
+      resizeObserver.observe(wordsOuterContainerElement, { box: "border-box" });
     }
 
     return () => {
