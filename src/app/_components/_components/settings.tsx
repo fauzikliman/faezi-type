@@ -1,11 +1,5 @@
 import clsx from "clsx";
-import {
-  type ChangeEvent,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { type ChangeEvent, useEffect, useEffectEvent, useState } from "react";
 import {
   useTypingTestSettings,
   WORD_BATCH_GENERATOR_DISPLAYS,
@@ -19,7 +13,7 @@ import ChevronDownIcon from "@/icons/chevron-down-icon";
 import Modal from "./_components/modal";
 import WordList from "./_components/word-list";
 
-function normalize(word: string): string[] {
+function extractWords(word: string): string[] {
   const trimmedWord = word.trim();
 
   if (trimmedWord === "") {
@@ -62,22 +56,6 @@ export function Settings({
 
   const [isWordLimitValid, setIsWordLimitValid] = useState(true);
 
-  const [normalizedWordPoolInputValue, setNormalizedWordPoolValue] = useState<
-    string[]
-  >(normalize(wordPoolInputValue));
-  const timeoutId = useRef<NodeJS.Timeout>(null);
-
-  useEffect(() => {
-    if (timeoutId.current !== null) {
-      clearTimeout(timeoutId.current);
-    }
-
-    timeoutId.current = setTimeout(
-      () => setNormalizedWordPoolValue(normalize(wordPoolInputValue)),
-      2000,
-    );
-  }, [wordPoolInputValue]);
-
   const initInputs = useEffectEvent(() => {
     setWordPoolTypeInputValue(wordPoolType);
     setWordPoolInputValue(wordPool.join(" "));
@@ -94,7 +72,7 @@ export function Settings({
 
   const onSaveClickHandler = () => {
     setWordPoolType(wordPoolTypeInputValue);
-    setWordPool(normalize(wordPoolInputValue));
+    setWordPool(extractWords(wordPoolInputValue));
     setWordLimit(Number(wordLimitInputValue));
     setWordBatchGeneratorType(wordBatchGeneratorTypeInputValue);
 
@@ -125,6 +103,8 @@ export function Settings({
     setIsWordLimitValid(Number(newInputValue) > 0);
     setWordLimitInputValue(newInputValue);
   };
+
+  const words = extractWords(wordPoolInputValue);
 
   return (
     <Modal
@@ -249,7 +229,7 @@ export function Settings({
           />
         </div>
         <div className="w-57">
-          <WordList words={normalizedWordPoolInputValue} shouldSort={false} />
+          <WordList key={String(isOpen)} words={words} shouldSort={false} />
         </div>
       </div>
     </Modal>
