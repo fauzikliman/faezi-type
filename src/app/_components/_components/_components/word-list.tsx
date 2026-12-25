@@ -135,7 +135,7 @@ export default function WordList({
 
   return (
     <div className="flex h-full flex-col gap-2">
-      <p className="text-xs">{words.length} words detected</p>
+      <p className="px-1 text-xs">{words.length} words detected</p>
       <div className="relative flex-1">
         <div
           className="absolute inset-0 overflow-auto rounded-sm border border-line p-2 [overflow-anchor:none]"

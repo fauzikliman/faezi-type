@@ -139,8 +139,8 @@ export function Settings({
       width="container"
       height="h-full"
     >
-      <div className="flex flex-1 gap-4">
-        <div className="w-57">
+      <div className="flex flex-1 flex-col gap-4 md:flex-row">
+        <div className="md:w-57">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <p className="px-1 text-xs">Word Pool</p>
@@ -212,23 +212,28 @@ export function Settings({
             </div>
           </div>
         </div>
-        <div className="relative flex-1">
-          <textarea
-            className={clsx(
-              {
-                "bg-input focus:outline-primary":
-                  wordPoolTypeInputValue === WordPoolType.CUSTOM,
-                "focus:outline-none":
-                  wordPoolTypeInputValue !== WordPoolType.CUSTOM,
-              },
-              "absolute inset-0 mt-6 w-full resize-none rounded-sm border border-line px-4 py-2",
-            )}
-            value={wordPoolInputValue}
-            onChange={(e) => setWordPoolInputValue(e.currentTarget.value)}
-            disabled={wordPoolTypeInputValue !== WordPoolType.CUSTOM}
-          />
+        <div className="flex flex-1 flex-col">
+          <p className="px-1 text-xs">
+            {WORD_POOL_DISPLAYS.get(wordPoolTypeInputValue)}
+          </p>
+          <div className="relative mt-2 flex-1">
+            <textarea
+              className={clsx(
+                {
+                  "bg-input focus:outline-primary":
+                    wordPoolTypeInputValue === WordPoolType.CUSTOM,
+                  "focus:outline-none":
+                    wordPoolTypeInputValue !== WordPoolType.CUSTOM,
+                },
+                "absolute inset-0 resize-none rounded-sm border border-line px-4 py-2",
+              )}
+              value={wordPoolInputValue}
+              onChange={(e) => setWordPoolInputValue(e.currentTarget.value)}
+              disabled={wordPoolTypeInputValue !== WordPoolType.CUSTOM}
+            />
+          </div>
         </div>
-        <div className="w-57">
+        <div className="h-66 md:h-auto md:w-57">
           <WordList key={String(isOpen)} words={words} shouldSort={false} />
         </div>
       </div>
