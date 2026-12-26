@@ -229,6 +229,10 @@ export function TypingTest({
         value={inputValue}
         onChange={onInputChangeHandler}
         className="sr-only"
+        autoCapitalize="none"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck="false"
       />
       <div className="h-36 overflow-hidden">
         <div
