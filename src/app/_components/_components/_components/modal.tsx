@@ -52,7 +52,7 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`${width} ${height} z-10 flex transform flex-col overflow-hidden rounded-xl bg-modal text-modal-foreground shadow-2xl transition-all`}
+        className={`${width} ${height} z-10 flex transform flex-col rounded-md bg-modal text-modal-foreground shadow-2xl transition-all`}
       >
         <div className="flex items-center justify-between px-6 py-4">
           <h3 id="modal-title" className="text-lg font-semibold">
@@ -81,14 +81,16 @@ export default function Modal({
             </svg>
           </button>
         </div>
-        <div className="flex flex-1 px-6 py-4 text-sm leading-relaxed">
-          {children}
-        </div>
-        {footer && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4">
-            {footer}
+        <div className="flex flex-1 flex-col overflow-auto">
+          <div className="flex flex-1 px-6 py-4 text-sm leading-relaxed">
+            {children}
           </div>
-        )}
+          {footer && (
+            <div className="flex items-center justify-end gap-3 px-6 py-4">
+              {footer}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

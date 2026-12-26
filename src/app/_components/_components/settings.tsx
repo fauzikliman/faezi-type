@@ -212,7 +212,7 @@ export function Settings({
             </div>
           </div>
         </div>
-        <div className="flex flex-1 flex-col">
+        <div className="flex h-66 flex-col md:h-auto md:flex-1">
           <p className="px-1 text-xs">
             {WORD_POOL_DISPLAYS.get(wordPoolTypeInputValue)}
           </p>
@@ -230,6 +230,10 @@ export function Settings({
               value={wordPoolInputValue}
               onChange={(e) => setWordPoolInputValue(e.currentTarget.value)}
               disabled={wordPoolTypeInputValue !== WordPoolType.CUSTOM}
+              autoCapitalize="none"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck="false"
             />
           </div>
         </div>
